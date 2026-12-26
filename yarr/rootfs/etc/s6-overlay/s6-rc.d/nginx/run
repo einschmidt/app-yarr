@@ -6,7 +6,7 @@
 # ==============================================================================
 
 # Wait for yarr to become available
-bashio::net.wait_for 7070
+bashio::net.wait_for 7099
 
 bashio::log.info "Starting NGinx..."
 
