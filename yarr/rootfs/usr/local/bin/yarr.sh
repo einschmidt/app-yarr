@@ -1,3 +1,4 @@
+
 #!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
@@ -22,6 +23,7 @@ create_auth() {
 
   # Create auth file
   echo "$username:$password" > /usr/local/bin/auth
+  chmod 600 /usr/local/bin/auth
 
   bashio::log.info "Created auth file successfully"
 }
@@ -29,24 +31,24 @@ create_auth() {
 main() {
   bashio::log.trace "${FUNCNAME[0]}"
 
-  declare db_path
-
   # Create auth
   create_auth
+
+  # Set YARR environment variables
+  export YARR_ADDR="127.0.0.1:7099"
+  export YARR_AUTHFILE="/usr/local/bin/auth"
+  export YARR_DB="/data/yarr.db"
+
+  # Override database path if configured
+  if bashio::config.has_value 'db_path'; then
+      export YARR_DB="$(bashio::config 'db_path')"
+  fi
 
   # Show yarr version in log
   /usr/local/bin/yarr -version
 
-  # Set db file path
-  db_path="/data/yarr.db"
-  if bashio::config.has_value 'db_path'; then
-    db_path=$(bashio::config 'db_path')
-  fi
-
   # Run yarr
-  /usr/local/bin/yarr \
-    -addr 127.0.0.1:7099 \
-    -db "${db_path}" \
-    -auth-file /usr/local/bin/auth
+  exec /usr/local/bin/yarr
 }
+
 main "$@"
