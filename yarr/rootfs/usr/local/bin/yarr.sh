@@ -1,4 +1,3 @@
-
 #!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
@@ -41,7 +40,8 @@ main() {
 
   # Override database path if configured
   if bashio::config.has_value 'db_path'; then
-      export YARR_DB="$(bashio::config 'db_path')"
+    YARR_DB="$(bashio::config 'db_path')"
+    export YARR_DB
   fi
 
   # Show yarr version in log
